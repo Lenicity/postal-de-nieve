@@ -534,3 +534,8 @@ body[data-modo="recibir"] .pista {
 body[data-modo="recibir"] .privacidad {
     display: block;
 }
+
+/* En la portada ya está el botón del pie */
+body:not([data-modo]) .crear {
+    display: none;
+}
