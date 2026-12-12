@@ -215,6 +215,9 @@ if (datos.get("a") === "dia") {
 }
 
 if (datos.has("m")) {
+    document.body.dataset.modo = "recibir";
+    document.querySelector(".titulo").textContent = "Tienes una bola de nieve";
+    document.querySelector(".subtitulo").textContent = "Alguien ha pensado en ti estas Navidades";
     const para = datos.get("p") || "";
     const de = datos.get("d") || "";
 

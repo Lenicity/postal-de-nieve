@@ -392,3 +392,11 @@ body[data-modo="compartir"] .compartir-acciones {
 .aviso.visible {
     opacity: 1;
 }
+
+/* ---------- SIN CABECERA NI PIE ---------- */
+body[data-modo="editor"] .cabecera,
+body[data-modo="editor"] .pie,
+body[data-modo="compartir"] .cabecera,
+body[data-modo="compartir"] .pie {
+    display: none;
+}
