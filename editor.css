@@ -67,13 +67,7 @@ body[data-modo="editor"] .panel {
 }
 
 /* ---------- PANEL DEL EDITOR ---------- */
-.asa {
-    width: 16px;
-    height: 4px;
-    margin: 0 auto 24px;
-    border-top: 2px solid var(--tinta);
-    border-bottom: 2px solid var(--tinta);
-}
+
 
 .grupo {
     border: 0;
@@ -399,4 +393,91 @@ body[data-modo="editor"] .pie,
 body[data-modo="compartir"] .cabecera,
 body[data-modo="compartir"] .pie {
     display: none;
+}
+
+/* ---------- PANEL DESPLEGABLE (MÓVIL) ---------- */
+@media (max-width: 899px) {
+    html:has(body[data-modo="editor"]) {
+        overscroll-behavior-y: none;
+    }
+
+    body[data-modo="editor"] {
+        --franja: 72px;
+        --ancho-tarjeta: min(100vw, 480px, (100vh - 120px) / 1.2);
+        --ancho-tarjeta: min(100vw, 480px, (100dvh - 120px) / 1.2);
+        height: 100vh;
+        height: 100dvh;
+        padding: 0;
+        overflow: hidden;
+        display: grid;
+        place-items: center;
+    }
+
+    body[data-modo="editor"] .escenario {
+        position: relative;
+        height: auto;
+        overflow: visible;
+        padding-bottom: var(--franja);
+    }
+
+    body[data-modo="editor"] .tarjeta {
+        width: var(--ancho-tarjeta);
+    }
+
+    body[data-modo="editor"] .girar-vista {
+        right: calc(50% - var(--ancho-tarjeta) / 2 + 12px);
+        bottom: calc(var(--franja) + 12px);
+    }
+
+    body[data-modo="editor"] .panel {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: calc(100vh - 40px);
+        height: calc(100dvh - 40px);
+        margin: 0 auto;
+        padding-top: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.2);
+        transition: transform 0.35s ease;
+    }
+
+    body[data-modo="editor"] .panel.plegado {
+        transform: translateY(calc(100% - var(--franja)));
+    }
+
+    .asa {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        height: var(--franja);
+        margin: 0 0 8px;
+        padding: 12px 0 0;
+        border: 0;
+        background: #FFFFFF;
+        font-family: inherit;
+        touch-action: none;
+        cursor: grab;
+    }
+
+    .asa-raya {
+        width: 40px;
+        height: 4px;
+        border-radius: 2px;
+        background: var(--tinta);
+        opacity: 0.35;
+    }
+
+    .asa-texto {
+        font-weight: 600;
+        font-size: 17px;
+        color: var(--tinta);
+    }
 }

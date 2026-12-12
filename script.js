@@ -282,6 +282,57 @@ if (document.body.dataset.modo === "editor") {
     });
 }
 
+// ---------- PANEL DESPLEGABLE ----------
+const panel = document.querySelector(".panel");
+const asa = document.querySelector(".asa");
+let inicioY = null;
+let arrastrado = false;
+
+function plegarPanel(plegar) {
+    panel.classList.toggle("plegado", plegar);
+    formulario.inert = plegar;
+    asa.setAttribute("aria-expanded", String(!plegar));
+    asa.setAttribute("aria-label", plegar ? "Desplegar el panel" : "Plegar el panel");
+}
+
+asa.addEventListener("click", () => {
+    if (arrastrado) {
+        arrastrado = false;
+        return;
+    }
+    plegarPanel(!panel.classList.contains("plegado"));
+});
+
+asa.addEventListener("pointerdown", (evento) => {
+    inicioY = evento.clientY;
+    arrastrado = false;
+    asa.setPointerCapture(evento.pointerId);
+    panel.style.transition = "none";
+});
+
+asa.addEventListener("pointermove", (evento) => {
+    if (inicioY === null) return;
+    const recorrido = evento.clientY - inicioY;
+    if (Math.abs(recorrido) > 6) arrastrado = true;
+    const maximo = panel.offsetHeight - asa.offsetHeight;
+    const desde = panel.classList.contains("plegado") ? maximo : 0;
+    const y = Math.min(Math.max(desde + recorrido, 0), maximo);
+    panel.style.transform = "translateY(" + y + "px)";
+});
+
+function soltarAsa(evento) {
+    if (inicioY === null) return;
+    const recorrido = evento.clientY - inicioY;
+    inicioY = null;
+    panel.style.transition = "";
+    panel.style.transform = "";
+    if (recorrido > 60) plegarPanel(true);
+    if (recorrido < -60) plegarPanel(false);
+}
+
+asa.addEventListener("pointerup", soltarAsa);
+asa.addEventListener("pointercancel", soltarAsa);
+
 // ---------- GENERAR Y COMPARTIR ----------
 let enlace = "";
 
