@@ -1,0 +1,393 @@
+// ---------- MODO ----------
+if (location.hash === "#editar") {
+    document.body.dataset.modo = "editor";
+}
+
+document.querySelector(".crear").addEventListener("click", () => {
+    location.hash = "editar";
+});
+
+// ---------- FIGURITA ----------
+const figuras = ["abeto", "muneco", "casa"];
+const figuraElegida = new URLSearchParams(location.hash.slice(1)).get("f");
+if (figuras.includes(figuraElegida)) {
+    document.querySelector(".figurita").dataset.capa = "figurita-" + figuraElegida;
+}
+
+function anadirBocanadas(dibujo) {
+    for (let i = 0; i < 8; i++) {
+        const bocanada = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        bocanada.setAttribute("class", "bocanada");
+        bocanada.setAttribute("cx", "560");
+        bocanada.setAttribute("cy", "390");
+        bocanada.setAttribute("r", "10");
+        bocanada.style.setProperty("--retraso", i * 0.75 + "s");
+        dibujo.appendChild(bocanada);
+    }
+}
+
+// ---------- CAPAS ----------
+async function cargarCapa(capa) {
+    const respuesta = await fetch(`img/${capa.dataset.capa}.svg`);
+    capa.innerHTML = await respuesta.text();
+    if (capa.dataset.capa === "figurita-casa") {
+        anadirBocanadas(capa.querySelector("svg"));
+    }
+}
+
+document.querySelectorAll("[data-capa]").forEach(cargarCapa);
+
+// ---------- NIEVE ----------
+const lienzo = document.querySelector(".nieve");
+const pincel = lienzo.getContext("2d");
+
+const CENTRO_X = 498;
+const CENTRO_Y = 451;
+const RADIO = 262;
+const SUELO = 652;
+const copos = [];
+
+function ajustarTamano() {
+    const ancho = lienzo.clientWidth;
+    lienzo.width = ancho * devicePixelRatio;
+    lienzo.height = ancho * 1.2 * devicePixelRatio;
+    const escala = lienzo.width / 1000;
+    pincel.setTransform(escala, 0, 0, escala, 0, 0);
+}
+
+function crearCopos() {
+    for (let i = 0; i < 300; i++) {
+        copos.push({
+            x: CENTRO_X - RADIO + Math.random() * RADIO * 2,
+            y: CENTRO_Y - RADIO + Math.random() * (SUELO - CENTRO_Y + RADIO),
+            tamano: 2 + Math.random() * 4,
+            velocidad: 0.3 + Math.random() * 0.7,
+            opacidad: 0.6 + Math.random() * 0.4,
+            vaiven: Math.random() * 6.28,
+            vx: 0,
+            vy: 0,
+        });
+    }
+}
+
+function dibujar() {
+    pincel.clearRect(0, 0, 1000, 1200);
+    pincel.save();
+    pincel.beginPath();
+    pincel.arc(CENTRO_X, CENTRO_Y, RADIO, 0, Math.PI * 2);
+    pincel.clip();
+
+    for (const copo of copos) {
+        const enElSuelo = copo.y >= SUELO - copo.tamano;
+
+        if (!enElSuelo || copo.vy < 0) {
+            copo.vx *= 0.97;
+            copo.vy *= 0.97;
+            copo.vaiven += 0.02;
+            copo.x += copo.vx + Math.sin(copo.vaiven) * 0.3;
+            copo.y += copo.vy + copo.velocidad;
+        }
+
+        const dx = copo.x - CENTRO_X;
+        const dy = copo.y - CENTRO_Y;
+        const distancia = Math.hypot(dx, dy);
+        const limite = RADIO - copo.tamano;
+        if (distancia > limite) {
+            const nx = dx / distancia;
+            const ny = dy / distancia;
+            copo.x = CENTRO_X + nx * limite;
+            copo.y = CENTRO_Y + ny * limite;
+            const choque = copo.vx * nx + copo.vy * ny;
+            if (choque > 0) {
+                copo.vx -= 1.6 * choque * nx;
+                copo.vy -= 1.6 * choque * ny;
+            }
+        }
+
+        if (copo.y > SUELO - copo.tamano) {
+            copo.y = SUELO - copo.tamano;
+            copo.vx = 0;
+            copo.vy = 0;
+        }
+        pincel.globalAlpha = copo.opacidad;
+        pincel.fillStyle = "#FFFFFF";
+        pincel.beginPath();
+        pincel.arc(copo.x, copo.y, copo.tamano, 0, Math.PI * 2);
+        pincel.fill();
+    }
+
+    pincel.restore();
+    requestAnimationFrame(dibujar);
+}
+
+function puntoAlAzar() {
+    while (true) {
+        const angulo = Math.random() * Math.PI * 2;
+        const distancia = Math.sqrt(Math.random()) * (RADIO - 10);
+        const x = CENTRO_X + Math.cos(angulo) * distancia;
+        const y = CENTRO_Y + Math.sin(angulo) * distancia;
+        if (y < SUELO - 20) {
+            return { x, y };
+        }
+    }
+}
+
+function agitar() {
+    const giro = Math.random() < 0.5 ? -1 : 1;
+    for (const copo of copos) {
+        const destino = puntoAlAzar();
+        copo.vx = (destino.x - copo.x) * 0.03 + giro * Math.random() * 2;
+        copo.vy = (destino.y - copo.y) * 0.03 - 1;
+    }
+}
+
+const bola = document.querySelector(".bola");
+const tarjeta = document.querySelector(".tarjeta");
+const anverso = document.querySelector(".anverso");
+const reverso = document.querySelector(".reverso");
+const botonLeer = document.querySelector(".leer");
+const botonVolver = document.querySelector(".volver");
+const botonAgitar = document.querySelector(".agitar");
+let temporizador;
+
+function balancear() {
+    bola.animate(
+        [
+            { transform: "rotate(0deg)" },
+            { transform: "rotate(-8deg)" },
+            { transform: "rotate(6deg)" },
+            { transform: "rotate(-3deg)" },
+            { transform: "rotate(0deg)" },
+        ],
+        { duration: 800, easing: "ease-out" }
+    );
+}
+
+
+
+function alAgitar() {
+    agitar();
+    balancear();
+    tarjeta.classList.add("agitada");
+    clearTimeout(temporizador);
+    temporizador = setTimeout(() => tarjeta.classList.add("lista"), 2000);
+}
+
+
+botonAgitar.addEventListener("click", alAgitar);
+document.querySelector(".zona-bola").addEventListener("click", alAgitar);
+document.querySelector(".agitar-mini").addEventListener("click", alAgitar);
+ajustarTamano();
+crearCopos();
+dibujar();
+window.addEventListener("resize", ajustarTamano);
+
+// ---------- GIRO ----------
+function girar(mostrarReverso) {
+    tarjeta.classList.toggle("girada", mostrarReverso);
+    anverso.inert = mostrarReverso;
+    reverso.inert = !mostrarReverso;
+}
+
+botonLeer.addEventListener("click", () => {
+    girar(true);
+    tarjeta.classList.add("leida");
+    botonVolver.focus();
+});
+
+botonVolver.addEventListener("click", () => {
+    girar(false);
+    botonLeer.focus();
+});
+
+// ---------- DATOS DEL ENLACE ----------
+function decodificar(texto) {
+    const base64 = texto.replace(/-/g, "+").replace(/_/g, "/");
+    const binario = atob(base64);
+    const bytes = Uint8Array.from(binario, (letra) => letra.charCodeAt(0));
+    return new TextDecoder().decode(bytes);
+}
+
+const datos = new URLSearchParams(location.hash.slice(1));
+
+if (datos.get("a") === "dia") {
+    document.body.dataset.ambiente = "dia";
+}
+
+if (datos.has("m")) {
+    const para = datos.get("p") || "";
+    const de = datos.get("d") || "";
+
+    document.querySelector(".letrero").textContent = para;
+    document.querySelector(".para").textContent = "Para: " + para;
+    document.querySelector(".de").textContent = "De: " + de;
+    document.querySelector(".para").hidden = !para;
+    document.querySelector(".de").hidden = !de;
+
+    try {
+        document.querySelector(".mensaje").textContent = decodificar(datos.get("m"));
+    } catch {
+        document.querySelector(".mensaje").textContent = "Vaya, este enlace parece estar roto.";
+    }
+}
+window.addEventListener("hashchange", () => location.reload());
+
+// ---------- EDITOR ----------
+const formulario = document.querySelector(".formulario");
+const figurita = document.querySelector(".figurita");
+
+function actualizarVistaPrevia() {
+    const ambiente = formulario.ambiente.value;
+    const figura = formulario.figura.value;
+    const para = formulario.para.value.trim();
+    const de = formulario.de.value.trim();
+    const mensaje = formulario.mensaje.value.trim();
+
+    document.body.dataset.ambiente = ambiente === "dia" ? "dia" : "";
+
+    if (figurita.dataset.capa !== "figurita-" + figura) {
+        figurita.dataset.capa = "figurita-" + figura;
+        cargarCapa(figurita);
+    }
+
+    document.querySelector(".letrero").textContent = para;
+    document.querySelector(".para").textContent = "Para: " + para;
+    document.querySelector(".de").textContent = "De: " + de;
+    document.querySelector(".para").hidden = !para;
+    document.querySelector(".de").hidden = !de;
+    document.querySelector(".mensaje").textContent = mensaje || "Aquí aparecerá tu mensaje";
+
+    formulario.querySelectorAll(".campo").forEach((campo) => {
+        const entrada = campo.querySelector("input, textarea");
+        campo.querySelector(".contador").textContent =
+            entrada.value.length + "/" + entrada.maxLength + " caracteres";
+    });
+}
+
+if (document.body.dataset.modo === "editor") {
+    actualizarVistaPrevia();
+    formulario.addEventListener("input", actualizarVistaPrevia);
+
+    formulario.addEventListener("focusin", (evento) => {
+        const campo = evento.target;
+        const mostrarReverso = campo.name === "de" || campo.name === "mensaje";
+        girar(mostrarReverso);
+    });
+
+    document.querySelector(".girar-vista").addEventListener("click", () => {
+        girar(!tarjeta.classList.contains("girada"));
+    });
+}
+
+// ---------- GENERAR Y COMPARTIR ----------
+let enlace = "";
+
+function codificar(texto) {
+    const bytes = new TextEncoder().encode(texto);
+    const binario = String.fromCharCode(...bytes);
+    return btoa(binario).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function crearEnlace() {
+    const datosEnlace = new URLSearchParams();
+    if (formulario.ambiente.value === "dia") {
+        datosEnlace.set("a", "dia");
+    }
+    datosEnlace.set("f", formulario.figura.value);
+    if (formulario.para.value.trim()) {
+        datosEnlace.set("p", formulario.para.value.trim());
+    }
+    if (formulario.de.value.trim()) {
+        datosEnlace.set("d", formulario.de.value.trim());
+    }
+    datosEnlace.set("m", codificar(formulario.mensaje.value.trim()));
+    return location.origin + location.pathname + "#" + datosEnlace.toString();
+}
+
+function mostrarAviso(texto) {
+    const aviso = document.querySelector(".aviso");
+    aviso.textContent = texto;
+    aviso.classList.add("visible");
+    setTimeout(() => aviso.classList.remove("visible"), 2000);
+}
+
+formulario.addEventListener("submit", (evento) => {
+    evento.preventDefault();
+    enlace = crearEnlace();
+
+    const para = formulario.para.value.trim();
+    document.querySelector(".compartir-titulo").textContent =
+        para ? "Así la verá " + para : "Así se verá tu bola";
+
+    girar(false);
+    tarjeta.classList.remove("agitada", "lista", "leida");
+    document.body.dataset.modo = "compartir";
+    window.scrollTo(0, 0);
+    document.querySelector(".compartir-titulo").focus();
+});
+
+document.querySelector(".volver-editar").addEventListener("click", () => {
+    document.body.dataset.modo = "editor";
+    girar(false);
+});
+
+document.querySelector(".copiar-boton").addEventListener("click", async () => {
+    await navigator.clipboard.writeText(enlace);
+    mostrarAviso("¡Enlace copiado!");
+});
+
+const botonCompartir = document.querySelector(".compartir-boton");
+if (!navigator.share) {
+    botonCompartir.hidden = true;
+}
+botonCompartir.addEventListener("click", () => {
+    navigator.share({
+        title: "Una bola de nieve para ti",
+        text: "Agítala para leer tu mensaje 🎄",
+        url: enlace,
+    });
+});
+
+// ---------- AGITAR CON EL MÓVIL ----------
+let ultimaAceleracion = null;
+let ultimaSacudida = 0;
+
+function alMoverMovil(evento) {
+    const a = evento.accelerationIncludingGravity;
+    if (!a || a.x === null || document.body.dataset.modo === "editor") {
+        return;
+    }
+    if (ultimaAceleracion) {
+        const cambio =
+            Math.abs(a.x - ultimaAceleracion.x) +
+            Math.abs(a.y - ultimaAceleracion.y) +
+            Math.abs(a.z - ultimaAceleracion.z);
+        const ahora = Date.now();
+        if (cambio > 25 && ahora - ultimaSacudida > 1000) {
+            ultimaSacudida = ahora;
+            alAgitar();
+        }
+    }
+    ultimaAceleracion = { x: a.x, y: a.y, z: a.z };
+}
+
+async function activarSensor() {
+    if (typeof DeviceMotionEvent === "undefined") {
+        return;
+    }
+    if (typeof DeviceMotionEvent.requestPermission === "function") {
+        try {
+            const permiso = await DeviceMotionEvent.requestPermission();
+            if (permiso !== "granted") {
+                return;
+            }
+        } catch {
+            return;
+        }
+    }
+    window.addEventListener("devicemotion", alMoverMovil);
+}
+
+activarSensor();
+botonAgitar.addEventListener("click", activarSensor, { once: true });
+document.querySelector(".zona-bola").addEventListener("click", activarSensor, { once: true });

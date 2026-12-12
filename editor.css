@@ -1,0 +1,379 @@
+/* ---------- MODOS: VER Y EDITAR ---------- */
+.panel,
+.girar-vista {
+    display: none;
+}
+
+body[data-modo="editor"] {
+    display: block;
+    place-items: normal;
+}
+
+body[data-modo="editor"] .escenario {
+    position: sticky;
+    top: 0;
+    height: calc(min(100vw, 480px) * 0.84);
+    overflow: hidden;
+}
+
+body[data-modo="editor"] .tarjeta {
+    width: min(100vw, 480px);
+    margin: 0 auto;
+}
+
+body[data-modo="editor"] .agitar,
+body[data-modo="editor"] .leer,
+body[data-modo="editor"] .agitar-mini,
+body[data-modo="editor"] .crear,
+body[data-modo="editor"] .volver {
+    display: none;
+}
+
+body[data-modo="editor"] .girar-vista {
+    display: grid;
+    place-items: center;
+    position: absolute;
+    right: max(16px, calc(50% - 240px + 16px));
+    bottom: 36px;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    background: #FFFFFF;
+    color: var(--tinta);
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.18);
+    cursor: pointer;
+}
+
+.girar-vista .icono {
+    width: 24px;
+    height: 24px;
+    background-color: currentColor;
+    mask: url("img/icono-girar.svg") center / contain no-repeat;
+}
+
+body[data-modo="editor"] .panel {
+    display: block;
+    position: relative;
+    z-index: 2;
+    max-width: 480px;
+    margin: -24px auto 0;
+    padding: 10px 26px 40px;
+    box-sizing: border-box;
+    background: #FFFFFF;
+    border-radius: 24px 24px 0 0;
+    color: var(--tinta);
+    font-family: "Fredoka", sans-serif;
+}
+
+/* ---------- PANEL DEL EDITOR ---------- */
+.asa {
+    width: 16px;
+    height: 4px;
+    margin: 0 auto 24px;
+    border-top: 2px solid var(--tinta);
+    border-bottom: 2px solid var(--tinta);
+}
+
+.grupo {
+    border: 0;
+    margin: 0 0 32px;
+    padding: 0;
+}
+
+.grupo legend,
+.campo label {
+    display: block;
+    padding: 0;
+    margin-bottom: 16px;
+    font-weight: 600;
+    font-size: 16px;
+}
+
+.opciones {
+    display: grid;
+    gap: 20px;
+}
+
+.opciones.dos {
+    grid-template-columns: 1fr 1fr;
+}
+
+.opciones.tres {
+    grid-template-columns: repeat(3, 1fr);
+}
+
+.pastilla {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 46px;
+    border: 2px solid var(--tinta);
+    border-radius: 16px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.pastilla.vertical {
+    flex-direction: column;
+    height: 94px;
+    gap: 10px;
+}
+
+.pastilla input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.pastilla:has(input:checked) {
+    background: var(--tinta);
+    color: #FFFFFF;
+    font-weight: 600;
+}
+
+.pastilla:has(input:focus-visible) {
+    outline: 3px solid var(--boton);
+    outline-offset: 3px;
+}
+
+.pastilla .icono {
+    width: 26px;
+    height: 26px;
+    background-color: currentColor;
+    mask-position: center;
+    mask-size: contain;
+    mask-repeat: no-repeat;
+}
+
+.pastilla.vertical .icono {
+    width: 34px;
+    height: 34px;
+}
+
+.icono-dia { mask-image: url("img/icono-dia.svg"); }
+.icono-noche { mask-image: url("img/icono-noche.svg"); }
+.pictograma-abeto { mask-image: url("img/pictograma-abeto.svg"); }
+.pictograma-casa { mask-image: url("img/pictograma-casa.svg"); }
+.pictograma-muneco { mask-image: url("img/pictograma-muneco.svg"); }
+
+.campo {
+    margin-bottom: 22px;
+}
+
+.campo input,
+.campo textarea {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    border: 1.5px solid var(--boton);
+    border-radius: 4px;
+    font-family: "Fredoka", sans-serif;
+    font-size: 16px;
+    color: var(--tinta);
+    background: #FFFFFF;
+}
+
+.campo input {
+    height: 44px;
+    padding: 0 12px;
+}
+
+.campo textarea {
+    height: 157px;
+    padding: 12px;
+    resize: none;
+    line-height: 1.35;
+}
+
+.campo input:focus-visible,
+.campo textarea:focus-visible {
+    outline: 2px solid var(--tinta);
+    outline-offset: 0;
+    border-color: var(--tinta);
+}
+
+.contador {
+    margin: 8px 0 0;
+    font-size: 13px;
+}
+
+.generar {
+    display: block;
+    margin: 32px auto 0;
+    height: 44px;
+    padding: 0 32px;
+    border: 0;
+    border-radius: 22px;
+    background: var(--tinta);
+    color: #FFFFFF;
+    font-family: "Fredoka", sans-serif;
+    font-weight: 600;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.generar:focus-visible {
+    outline: 3px solid var(--boton);
+    outline-offset: 3px;
+}
+
+/* ---------- EDITOR EN ORDENADOR ---------- */
+@media (min-width: 900px) {
+    body[data-modo="editor"] {
+        display: grid;
+        grid-template-columns: 480px 420px;
+        justify-content: center;
+        align-items: start;
+        gap: 48px;
+        padding: 40px;
+    }
+
+    body[data-modo="editor"] .escenario {
+        top: 40px;
+        height: auto;
+        overflow: visible;
+    }
+
+    body[data-modo="editor"] .girar-vista {
+        right: 16px;
+        bottom: 16px;
+    }
+
+    body[data-modo="editor"] .panel {
+        margin: 0;
+        border-radius: 24px;
+        padding: 32px;
+    }
+
+    .asa {
+        display: none;
+    }
+}
+
+/* ---------- MODO COMPARTIR ---------- */
+.compartir-cabecera,
+.compartir-acciones {
+    display: none;
+}
+
+body[data-modo="compartir"] {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    padding: 32px 0 48px;
+    box-sizing: border-box;
+    font-family: "Fredoka", sans-serif;
+}
+
+body[data-modo="compartir"] .compartir-cabecera {
+    display: block;
+    order: -1;
+    text-align: center;
+    padding: 0 24px;
+}
+
+body[data-modo="compartir"] .tarjeta {
+    width: min(82vw, 420px, 52vh);
+    width: min(82vw, 420px, 52dvh);
+}
+
+body[data-modo="compartir"] .crear {
+    display: none;
+}
+
+.compartir-titulo {
+    margin: 0 0 8px;
+    font-size: 21px;
+    font-weight: 600;
+    color: #FFFFFF;
+}
+
+.compartir-titulo:focus {
+    outline: none;
+}
+
+.compartir-ayuda {
+    margin: 0;
+    font-size: 14px;
+    color: #C0C4DF;
+}
+
+[data-ambiente="dia"] .compartir-titulo,
+[data-ambiente="dia"] .compartir-ayuda {
+    color: var(--tinta);
+}
+
+body[data-modo="compartir"] .compartir-acciones {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    width: min(82vw, 320px);
+}
+
+.compartir-boton,
+.copiar-boton {
+    width: 100%;
+    height: 44px;
+    border-radius: 22px;
+    font-family: "Fredoka", sans-serif;
+    font-weight: 600;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.compartir-boton {
+    border: 0;
+    background: var(--boton);
+    color: #FFFFFF;
+}
+
+.copiar-boton {
+    border: 2px solid #FFFFFF;
+    background: none;
+    color: #FFFFFF;
+}
+
+[data-ambiente="dia"] .copiar-boton {
+    border-color: var(--tinta);
+    color: var(--tinta);
+}
+
+.volver-editar {
+    margin-top: 4px;
+    border: 0;
+    background: none;
+    font-family: "Fredoka", sans-serif;
+    font-size: 15px;
+    color: var(--texto-suave);
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.compartir-boton:focus-visible,
+.copiar-boton:focus-visible,
+.volver-editar:focus-visible {
+    outline: 3px solid var(--texto-suave);
+    outline-offset: 3px;
+}
+
+.aviso {
+    min-height: 1em;
+    margin: 0;
+    padding: 10px 18px;
+    border-radius: 20px;
+    background: #FFFFFF;
+    color: #2B3468;
+    font-size: 14px;
+    font-weight: 600;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.aviso.visible {
+    opacity: 1;
+}

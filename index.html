@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Bola de nieve</title>
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Pacifico&display=swap">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="editor.css">
+</head>
+
+<body>
+    <div class="escenario">
+        <div class="tarjeta">
+
+            <div class="cara anverso">
+                <div class="capa" data-capa="fondo"></div>
+
+                <div class="bola">
+                    <div class="capa" data-capa="cristal"></div>
+                    <div class="capa" data-capa="cielo"></div>
+                    <div class="capa" data-capa="escena-montanas"></div>
+                    <div class="capa figurita" data-capa="figurita-abeto"></div>
+                    <div class="capa" data-capa="suelo"></div>
+                    <canvas class="nieve" aria-hidden="true"></canvas>
+                    <div class="capa" data-capa="peana"></div>
+                    <p class="letrero">Familia Lujambio</p>
+                    <button class="zona-bola" type="button" aria-label="Agitar la bola"></button>
+                </div>
+
+                <button class="agitar" type="button">
+                    <span class="icono" aria-hidden="true"></span>
+                    Agítala
+                </button>
+                <button class="leer" type="button">Leer mensaje</button>
+                <button class="agitar-mini" type="button" aria-label="Agitar la bola">
+                    <span class="icono" aria-hidden="true"></span>
+                </button>
+            </div>
+
+            <div class="cara reverso" inert>
+                <div class="capa" data-capa="fondo"></div>
+                <div class="hoja">
+                    <div class="texto">
+                        <p class="para">Para: Tía Begoña y Antxon</p>
+                        <p class="mensaje">Que esta Navidad os pille con la casa llena de risas, el corazón tranquilo y
+                            tiempo para lo que de verdad importa. ¡Os queremos un montón!</p>
+                        <p class="de">De: Elena</p>
+                    </div>
+                    <button class="crear" type="button">Crea la tuya</button>
+                    <button class="volver" type="button" aria-label="Volver a la bola">
+                        <span class="icono" aria-hidden="true"></span>
+                    </button>
+                </div>
+            </div>
+
+        </div>
+        <button class="girar-vista" type="button" aria-label="Girar la tarjeta">
+            <span class="icono" aria-hidden="true"></span>
+        </button>
+    </div>
+        <section class="panel" aria-label="Crea tu bola">
+        <div class="asa" aria-hidden="true"></div>
+        <form class="formulario">
+            <fieldset class="grupo">
+                <legend>¿De noche o de día?</legend>
+                <div class="opciones dos">
+                    <label class="pastilla">
+                        <input type="radio" name="ambiente" value="dia">
+                        <span class="icono icono-dia" aria-hidden="true"></span>
+                        Día
+                    </label>
+                    <label class="pastilla">
+                        <input type="radio" name="ambiente" value="noche" checked>
+                        <span class="icono icono-noche" aria-hidden="true"></span>
+                        Noche
+                    </label>
+                </div>
+            </fieldset>
+
+            <fieldset class="grupo">
+                <legend>Elige una figura</legend>
+                <div class="opciones tres">
+                    <label class="pastilla vertical">
+                        <input type="radio" name="figura" value="abeto" checked>
+                        <span class="icono pictograma-abeto" aria-hidden="true"></span>
+                        Abeto
+                    </label>
+                    <label class="pastilla vertical">
+                        <input type="radio" name="figura" value="casa">
+                        <span class="icono pictograma-casa" aria-hidden="true"></span>
+                        Casa
+                    </label>
+                    <label class="pastilla vertical">
+                        <input type="radio" name="figura" value="muneco">
+                        <span class="icono pictograma-muneco" aria-hidden="true"></span>
+                        Muñeco
+                    </label>
+                </div>
+            </fieldset>
+
+            <div class="campo">
+                <label for="campo-para">Para (opcional)</label>
+                <input id="campo-para" name="para" maxlength="20" autocomplete="off">
+                <p class="contador">0/20 caracteres</p>
+            </div>
+
+            <div class="campo">
+                <label for="campo-de">De (opcional)</label>
+                <input id="campo-de" name="de" maxlength="20" autocomplete="off">
+                <p class="contador">0/20 caracteres</p>
+            </div>
+
+            <div class="campo">
+                <label for="campo-mensaje">Mensaje</label>
+                <textarea id="campo-mensaje" name="mensaje" maxlength="140" rows="5" required></textarea>
+                <p class="contador">0/140 caracteres</p>
+            </div>
+
+            <button class="generar" type="submit">Generar enlace</button>
+        </form>
+    </section>
+        <div class="compartir-cabecera">
+        <h1 class="compartir-titulo" tabindex="-1">Así la verá</h1>
+        <p class="compartir-ayuda">Agítala y lee el mensaje para probarla</p>
+    </div>
+
+    <div class="compartir-acciones">
+        <button class="compartir-boton" type="button">Compartir</button>
+        <button class="copiar-boton" type="button">Copiar enlace</button>
+        <button class="volver-editar" type="button">Volver a editar</button>
+        <p class="aviso" role="status"></p>
+    </div>
+    <script src="script.js"></script>
+</body>
+
+</html>
