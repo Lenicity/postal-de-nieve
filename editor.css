@@ -448,6 +448,12 @@ body[data-modo="compartir"] .pie {
         transform: translateY(calc(100% - var(--franja)));
     }
 
+    body[data-modo="editor"] .panel:has(input:not([type="radio"]):focus, textarea:focus) {
+        height: 100vh;
+        height: 100dvh;
+        border-radius: 0;
+    }
+
     .asa {
         position: sticky;
         top: 0;
