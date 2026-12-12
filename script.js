@@ -349,26 +349,31 @@ botonCompartir.addEventListener("click", () => {
 });
 
 // ---------- AGITAR CON EL MÓVIL ----------
-let ultimaAceleracion = null;
+const SENSIBILIDAD = 12;
 let ultimaSacudida = 0;
 
 function alMoverMovil(evento) {
-    const a = evento.accelerationIncludingGravity;
-    if (!a || a.x === null || document.body.dataset.modo === "editor") {
+    if (document.body.dataset.modo === "editor") {
         return;
     }
-    if (ultimaAceleracion) {
-        const cambio =
-            Math.abs(a.x - ultimaAceleracion.x) +
-            Math.abs(a.y - ultimaAceleracion.y) +
-            Math.abs(a.z - ultimaAceleracion.z);
-        const ahora = Date.now();
-        if (cambio > 25 && ahora - ultimaSacudida > 1000) {
-            ultimaSacudida = ahora;
-            alAgitar();
+
+    let fuerza;
+    const a = evento.acceleration;
+    if (a && a.x !== null) {
+        fuerza = Math.hypot(a.x, a.y, a.z);
+    } else {
+        const g = evento.accelerationIncludingGravity;
+        if (!g || g.x === null) {
+            return;
         }
+        fuerza = Math.abs(Math.hypot(g.x, g.y, g.z) - 9.81);
     }
-    ultimaAceleracion = { x: a.x, y: a.y, z: a.z };
+
+    const ahora = Date.now();
+    if (fuerza > SENSIBILIDAD && ahora - ultimaSacudida > 1000) {
+        ultimaSacudida = ahora;
+        alAgitar();
+    }
 }
 
 async function activarSensor() {

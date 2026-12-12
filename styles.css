@@ -159,17 +159,17 @@ body {
 .leer,
 .crear {
     position: absolute;
-    left: 33.1%;
-    top: 78.4%;
-    width: 33.7%;
-    height: 7.75%;
+    left: 24%;
+    top: 77.3%;
+    width: 52%;
+    height: 10%;
     border: 0;
-    border-radius: 4.65cqw;
+    border-radius: 6cqw;
+    font-size: 4.4cqw;
     background: var(--boton);
     color: #FFFFFF;
     font-family: "Fredoka", sans-serif;
     font-weight: 600;
-    font-size: 4cqw;
     cursor: pointer;
 }
 
@@ -276,10 +276,7 @@ body {
 }
 
 .crear {
-    left: 28.6%;
-    top: 83.9%;
-    width: 42%;
-    height: 9.2%;
+    top: 83.2%;
 }
 
 .volver {

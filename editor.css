@@ -153,11 +153,25 @@ body[data-modo="editor"] .panel {
     height: 34px;
 }
 
-.icono-dia { mask-image: url("img/icono-dia.svg"); }
-.icono-noche { mask-image: url("img/icono-noche.svg"); }
-.pictograma-abeto { mask-image: url("img/pictograma-abeto.svg"); }
-.pictograma-casa { mask-image: url("img/pictograma-casa.svg"); }
-.pictograma-muneco { mask-image: url("img/pictograma-muneco.svg"); }
+.icono-dia {
+    mask-image: url("img/icono-dia.svg");
+}
+
+.icono-noche {
+    mask-image: url("img/icono-noche.svg");
+}
+
+.pictograma-abeto {
+    mask-image: url("img/pictograma-abeto.svg");
+}
+
+.pictograma-casa {
+    mask-image: url("img/pictograma-casa.svg");
+}
+
+.pictograma-muneco {
+    mask-image: url("img/pictograma-muneco.svg");
+}
 
 .campo {
     margin-bottom: 22px;
@@ -203,15 +217,16 @@ body[data-modo="editor"] .panel {
 .generar {
     display: block;
     margin: 32px auto 0;
-    height: 44px;
-    padding: 0 32px;
+    width: 100%;
+    height: 48px;
+    padding: 0;
     border: 0;
-    border-radius: 22px;
+    border-radius: 24px;
+    font-size: 17px;
     background: var(--tinta);
     color: #FFFFFF;
     font-family: "Fredoka", sans-serif;
     font-weight: 600;
-    font-size: 16px;
     cursor: pointer;
 }
 
@@ -318,11 +333,11 @@ body[data-modo="compartir"] .compartir-acciones {
 .compartir-boton,
 .copiar-boton {
     width: 100%;
-    height: 44px;
-    border-radius: 22px;
+    height: 48px;
+    border-radius: 24px;
+    font-size: 17px;
     font-family: "Fredoka", sans-serif;
     font-weight: 600;
-    font-size: 16px;
     cursor: pointer;
 }
 
