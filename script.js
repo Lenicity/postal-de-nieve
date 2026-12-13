@@ -500,34 +500,26 @@ function sonarCascabeles() {
     }
 }
 
-function sonarPapel() {
+const archivoPagina = fetch("sonidos/pagina.mp3").then((respuesta) => respuesta.arrayBuffer());
+let paginaLista = null;
+
+async function sonarPapel() {
     if (!sonidoActivo) return;
     const ctx = contextoAudio();
-    const ahora = ctx.currentTime;
-    const duracion = 0.4;
-    const buffer = ctx.createBuffer(1, ctx.sampleRate * duracion, ctx.sampleRate);
-    const datos = buffer.getChannelData(0);
-    for (let i = 0; i < datos.length; i++) {
-        datos[i] = Math.random() * 2 - 1;
-    }
-    const ruido = ctx.createBufferSource();
-    ruido.buffer = buffer;
-    const filtro = ctx.createBiquadFilter();
-    filtro.type = "bandpass";
-    filtro.Q.value = 0.9;
-    filtro.frequency.setValueAtTime(900, ahora);
-    filtro.frequency.linearRampToValueAtTime(3200, ahora + duracion);
-    const ganancia = ctx.createGain();
-    ganancia.gain.setValueAtTime(0.0001, ahora);
-    ganancia.gain.linearRampToValueAtTime(0.25, ahora + 0.1);
-    ganancia.gain.linearRampToValueAtTime(0.0001, ahora + duracion);
-    ruido.connect(filtro).connect(ganancia).connect(ctx.destination);
-    ruido.start(ahora);
+    try {
+        if (!paginaLista) {
+            paginaLista = archivoPagina.then((datos) => ctx.decodeAudioData(datos));
+        }
+        const fuente = ctx.createBufferSource();
+        fuente.buffer = await paginaLista;
+        fuente.connect(ctx.destination);
+        fuente.start();
+    } catch { }
 }
 
 function vibrar() {
     if (sonidoActivo && navigator.vibrate) {
-        navigator.vibrate([30, 40, 30]);
+        navigator.vibrate([70, 40, 70, 40, 120]);
     }
 }
 

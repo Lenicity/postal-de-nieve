@@ -573,3 +573,9 @@ body:not([data-modo]) .crear {
     outline: 3px solid var(--texto-suave);
     outline-offset: 2px;
 }
+
+/* ---------- SIN RESALTADO AZUL AL TOCAR (ANDROID) ---------- */
+button,
+a {
+    -webkit-tap-highlight-color: transparent;
+}
