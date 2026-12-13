@@ -167,6 +167,8 @@ function balancear() {
 
 function alAgitar() {
     agitar();
+    sonarCascabeles();
+    vibrar();
     balancear();
     tarjeta.classList.add("agitada");
     clearTimeout(temporizador);
@@ -191,12 +193,14 @@ function girar(mostrarReverso) {
 
 botonLeer.addEventListener("click", () => {
     girar(true);
+    sonarPapel();
     tarjeta.classList.add("leida");
     botonVolver.focus();
 });
 
 botonVolver.addEventListener("click", () => {
     girar(false);
+    sonarPapel();
     botonLeer.focus();
 });
 
@@ -450,3 +454,93 @@ async function activarSensor() {
 activarSensor();
 botonAgitar.addEventListener("click", activarSensor, { once: true });
 document.querySelector(".zona-bola").addEventListener("click", activarSensor, { once: true });
+
+// ---------- SONIDO Y VIBRACIÓN ----------
+const botonSonido = document.querySelector(".sonido");
+let audio = null;
+let sonidoActivo = true;
+
+try {
+    sonidoActivo = localStorage.getItem("sonido") !== "no";
+} catch { }
+
+function contextoAudio() {
+    if (!audio) {
+        audio = new AudioContext();
+    }
+    if (audio.state === "suspended") {
+        audio.resume();
+    }
+    return audio;
+}
+
+function campanita(ctx, inicio, frecuencia, volumen) {
+    [1, 2.76, 5.4].forEach((multiplo, i) => {
+        const oscilador = ctx.createOscillator();
+        const ganancia = ctx.createGain();
+        const duracion = 0.8 / (i + 1);
+        oscilador.frequency.value = frecuencia * multiplo;
+        ganancia.gain.setValueAtTime(0.0001, inicio);
+        ganancia.gain.exponentialRampToValueAtTime(volumen / (i + 1.5), inicio + 0.005);
+        ganancia.gain.exponentialRampToValueAtTime(0.0001, inicio + duracion);
+        oscilador.connect(ganancia).connect(ctx.destination);
+        oscilador.start(inicio);
+        oscilador.stop(inicio + duracion + 0.05);
+    });
+}
+
+function sonarCascabeles() {
+    if (!sonidoActivo) return;
+    const ctx = contextoAudio();
+    const ahora = ctx.currentTime;
+    for (let i = 0; i < 12; i++) {
+        const momento = ahora + Math.random() * 0.8;
+        const frecuencia = 1800 + Math.random() * 1400;
+        campanita(ctx, momento, frecuencia, 0.05);
+    }
+}
+
+function sonarPapel() {
+    if (!sonidoActivo) return;
+    const ctx = contextoAudio();
+    const ahora = ctx.currentTime;
+    const duracion = 0.4;
+    const buffer = ctx.createBuffer(1, ctx.sampleRate * duracion, ctx.sampleRate);
+    const datos = buffer.getChannelData(0);
+    for (let i = 0; i < datos.length; i++) {
+        datos[i] = Math.random() * 2 - 1;
+    }
+    const ruido = ctx.createBufferSource();
+    ruido.buffer = buffer;
+    const filtro = ctx.createBiquadFilter();
+    filtro.type = "bandpass";
+    filtro.Q.value = 0.9;
+    filtro.frequency.setValueAtTime(900, ahora);
+    filtro.frequency.linearRampToValueAtTime(3200, ahora + duracion);
+    const ganancia = ctx.createGain();
+    ganancia.gain.setValueAtTime(0.0001, ahora);
+    ganancia.gain.linearRampToValueAtTime(0.25, ahora + 0.1);
+    ganancia.gain.linearRampToValueAtTime(0.0001, ahora + duracion);
+    ruido.connect(filtro).connect(ganancia).connect(ctx.destination);
+    ruido.start(ahora);
+}
+
+function vibrar() {
+    if (sonidoActivo && navigator.vibrate) {
+        navigator.vibrate([30, 40, 30]);
+    }
+}
+
+function actualizarBotonSonido() {
+    botonSonido.setAttribute("aria-pressed", String(sonidoActivo));
+}
+
+botonSonido.addEventListener("click", () => {
+    sonidoActivo = !sonidoActivo;
+    try {
+        localStorage.setItem("sonido", sonidoActivo ? "si" : "no");
+    } catch { }
+    actualizarBotonSonido();
+});
+
+actualizarBotonSonido();

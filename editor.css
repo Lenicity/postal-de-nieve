@@ -487,3 +487,8 @@ body[data-modo="compartir"] .pie {
         color: var(--tinta);
     }
 }
+
+/* ---------- SIN BOTÓN DE SONIDO EN EL EDITOR ---------- */
+body[data-modo="editor"] .sonido {
+    display: none;
+}

@@ -33,7 +33,7 @@
     --figura-oscuro: #28A8AD;
     --muneco-bufanda: #7BE0E4;
     --muneco-sombrero: #C2ECEE;
-    --casa-fachada: #4FC9CE;
+    --casa-fachada: #7BE0E4;
     --casa-madera: #28A8AD;
     --casa-humo: #FFFFFF;
 }
@@ -538,4 +538,38 @@ body[data-modo="recibir"] .privacidad {
 /* En la portada ya está el botón del pie */
 body:not([data-modo]) .crear {
     display: none;
+}
+
+/* ---------- BOTÓN DE SONIDO ---------- */
+.sonido {
+    position: fixed;
+    top: 12px;
+    right: 12px;
+    z-index: 5;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--fondo);
+    color: var(--texto);
+    cursor: pointer;
+}
+
+.sonido .icono {
+    width: 24px;
+    height: 24px;
+    background-color: currentColor;
+    mask: url("img/icono-sonido.svg") center / contain no-repeat;
+}
+
+.sonido[aria-pressed="false"] .icono {
+    mask-image: url("img/icono-silencio.svg");
+}
+
+.sonido:focus-visible {
+    outline: 3px solid var(--texto-suave);
+    outline-offset: 2px;
 }
