@@ -234,7 +234,7 @@ if (datos.has("m")) {
         document.body.dataset.modo = "recibir";
         document.querySelector(".titulo").textContent = "Tienes una bola de nieve";
         document.querySelector(".subtitulo").textContent = "Alguien ha pensado en ti estas Navidades";
-        document.querySelector(".letrero").textContent = para;
+        document.querySelector(".letrero").textContent = para || "Para ti";
         document.querySelector(".para").textContent = "Para: " + para;
         document.querySelector(".de").textContent = "De: " + de;
         document.querySelector(".para").hidden = !para;
@@ -266,7 +266,7 @@ function actualizarVistaPrevia() {
         cargarCapa(figurita);
     }
 
-    document.querySelector(".letrero").textContent = para;
+    document.querySelector(".letrero").textContent = para || "Para ti";
     document.querySelector(".para").textContent = "Para: " + para;
     document.querySelector(".de").textContent = "De: " + de;
     document.querySelector(".para").hidden = !para;
@@ -299,13 +299,27 @@ if (document.body.dataset.modo === "editor") {
 const panel = document.querySelector(".panel");
 const asa = document.querySelector(".asa");
 let inicioY = null;
+let inicioPosicion = 0;
 let arrastrado = false;
 
-function plegarPanel(plegar) {
-    panel.classList.toggle("plegado", plegar);
-    formulario.inert = plegar;
-    asa.setAttribute("aria-expanded", String(!plegar));
-    asa.setAttribute("aria-label", plegar ? "Desplegar el panel" : "Plegar el panel");
+function alturaVisible(estado) {
+    if (estado === "completo") return panel.offsetHeight;
+    if (estado === "plegado") return asa.offsetHeight;
+    return Math.min(400, window.innerHeight * 0.55);
+}
+
+function ponerPanel(estado) {
+    document.body.dataset.panel = estado;
+    formulario.inert = estado === "plegado";
+    asa.setAttribute("aria-expanded", String(estado !== "plegado"));
+    asa.setAttribute("aria-label", estado === "plegado" ? "Desplegar el panel" : "Plegar el panel");
+    if (estado !== "completo") {
+        panel.scrollTop = 0;
+    }
+}
+
+if (document.body.dataset.modo === "editor") {
+    ponerPanel("medio");
 }
 
 asa.addEventListener("click", () => {
@@ -313,11 +327,12 @@ asa.addEventListener("click", () => {
         arrastrado = false;
         return;
     }
-    plegarPanel(!panel.classList.contains("plegado"));
+    ponerPanel(document.body.dataset.panel === "plegado" ? "medio" : "plegado");
 });
 
 asa.addEventListener("pointerdown", (evento) => {
     inicioY = evento.clientY;
+    inicioPosicion = panel.offsetHeight - alturaVisible(document.body.dataset.panel);
     arrastrado = false;
     asa.setPointerCapture(evento.pointerId);
     panel.style.transition = "none";
@@ -328,8 +343,7 @@ asa.addEventListener("pointermove", (evento) => {
     const recorrido = evento.clientY - inicioY;
     if (Math.abs(recorrido) > 6) arrastrado = true;
     const maximo = panel.offsetHeight - asa.offsetHeight;
-    const desde = panel.classList.contains("plegado") ? maximo : 0;
-    const y = Math.min(Math.max(desde + recorrido, 0), maximo);
+    const y = Math.min(Math.max(inicioPosicion + recorrido, 0), maximo);
     panel.style.transform = "translateY(" + y + "px)";
 });
 
@@ -339,12 +353,37 @@ function soltarAsa(evento) {
     inicioY = null;
     panel.style.transition = "";
     panel.style.transform = "";
-    if (recorrido > 60) plegarPanel(true);
-    if (recorrido < -60) plegarPanel(false);
+    if (!arrastrado) return;
+
+    // Se queda en la altura más cercana a donde se ha soltado
+    const y = inicioPosicion + recorrido;
+    let elegido = "medio";
+    let distancia = Infinity;
+    ["completo", "medio", "plegado"].forEach((estado) => {
+        const d = Math.abs(panel.offsetHeight - alturaVisible(estado) - y);
+        if (d < distancia) {
+            distancia = d;
+            elegido = estado;
+        }
+    });
+    ponerPanel(elegido);
 }
 
 asa.addEventListener("pointerup", soltarAsa);
 asa.addEventListener("pointercancel", soltarAsa);
+
+// Al escribir, o al bajar por el formulario, el panel sube del todo
+formulario.addEventListener("focusin", (evento) => {
+    if (evento.target.matches("input:not([type='radio']), textarea")) {
+        ponerPanel("completo");
+    }
+});
+
+panel.addEventListener("scroll", () => {
+    if (document.body.dataset.panel === "medio" && panel.scrollTop > 10) {
+        ponerPanel("completo");
+    }
+});
 
 // ---------- GENERAR Y COMPARTIR ----------
 let enlace = "";

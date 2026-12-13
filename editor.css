@@ -403,30 +403,44 @@ body[data-modo="compartir"] .pie {
 
     body[data-modo="editor"] {
         --franja: 72px;
-        --ancho-tarjeta: min(100vw, 480px, (100vh - 120px) / 1.2);
-        --ancho-tarjeta: min(100vw, 480px, (100dvh - 120px) / 1.2);
+        --medio: min(400px, 55vh);
+        --medio: min(400px, 55dvh);
+        --visible: var(--medio);
+        --ancho-tarjeta: min(100vw - 32px, 480px, (100vh - var(--visible) - 32px) / 1.2);
+        --ancho-tarjeta: min(100vw - 32px, 480px, (100dvh - var(--visible) - 32px) / 1.2);
         height: 100vh;
         height: 100dvh;
         padding: 0;
         overflow: hidden;
-        display: grid;
-        place-items: center;
+    }
+
+    body[data-modo="editor"][data-panel="plegado"] {
+        --visible: var(--franja);
     }
 
     body[data-modo="editor"] .escenario {
-        position: relative;
-        height: auto;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: calc(100vh - var(--visible));
+        height: calc(100dvh - var(--visible));
+        display: grid;
+        place-items: center;
+        padding: 0;
         overflow: visible;
-        padding-bottom: var(--franja);
+        background: none;
     }
 
     body[data-modo="editor"] .tarjeta {
         width: var(--ancho-tarjeta);
+        transition: width 0.35s ease;
     }
 
     body[data-modo="editor"] .girar-vista {
         right: calc(50% - var(--ancho-tarjeta) / 2 + 12px);
-        bottom: calc(var(--franja) + 12px);
+        bottom: calc(50% - var(--ancho-tarjeta) * 0.6 + 12px);
+        transition: right 0.35s ease, bottom 0.35s ease;
     }
 
     body[data-modo="editor"] .panel {
@@ -441,11 +455,12 @@ body[data-modo="compartir"] .pie {
         overflow-y: auto;
         overscroll-behavior: contain;
         box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.2);
+        transform: translateY(calc(100% - var(--visible)));
         transition: transform 0.35s ease;
     }
 
-    body[data-modo="editor"] .panel.plegado {
-        transform: translateY(calc(100% - var(--franja)));
+    body[data-modo="editor"][data-panel="completo"] .panel {
+        transform: none;
     }
 
     body[data-modo="editor"] .panel:has(input:not([type="radio"]):focus, textarea:focus) {
