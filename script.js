@@ -205,6 +205,11 @@ botonVolver.addEventListener("click", () => {
 });
 
 // ---------- DATOS DEL ENLACE ----------
+function actualizarColorBarra() {
+    const color = getComputedStyle(document.body).getPropertyValue("--pagina").trim();
+    document.querySelector('meta[name="theme-color"]').content = color;
+}
+
 function decodificar(texto) {
     const base64 = texto.replace(/-/g, "+").replace(/_/g, "/");
     const binario = atob(base64);
@@ -224,6 +229,8 @@ const datos = new URLSearchParams(location.hash.slice(1));
 if (datos.get("a") === "dia") {
     document.body.dataset.ambiente = "dia";
 }
+
+actualizarColorBarra();
 
 if (datos.has("m")) {
     try {
@@ -260,6 +267,8 @@ function actualizarVistaPrevia() {
     const mensaje = formulario.mensaje.value.trim();
 
     document.body.dataset.ambiente = ambiente === "dia" ? "dia" : "";
+
+    actualizarColorBarra();
 
     if (figurita.dataset.capa !== "figurita-" + figura) {
         figurita.dataset.capa = "figurita-" + figura;
