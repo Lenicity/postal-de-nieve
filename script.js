@@ -209,7 +209,14 @@ function decodificar(texto) {
     const base64 = texto.replace(/-/g, "+").replace(/_/g, "/");
     const binario = atob(base64);
     const bytes = Uint8Array.from(binario, (letra) => letra.charCodeAt(0));
-    return new TextDecoder().decode(bytes);
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+}
+
+function limpiarMensaje(texto) {
+    let saltos = 0;
+    return texto
+        .replace(/\n{3,}/g, "\n\n")
+        .replace(/\n/g, () => (++saltos <= 6 ? "\n" : " "));
 }
 
 const datos = new URLSearchParams(location.hash.slice(1));
@@ -219,22 +226,24 @@ if (datos.get("a") === "dia") {
 }
 
 if (datos.has("m")) {
-    document.body.dataset.modo = "recibir";
-    document.querySelector(".titulo").textContent = "Tienes una bola de nieve";
-    document.querySelector(".subtitulo").textContent = "Alguien ha pensado en ti estas Navidades";
-    const para = datos.get("p") || "";
-    const de = datos.get("d") || "";
-
-    document.querySelector(".letrero").textContent = para;
-    document.querySelector(".para").textContent = "Para: " + para;
-    document.querySelector(".de").textContent = "De: " + de;
-    document.querySelector(".para").hidden = !para;
-    document.querySelector(".de").hidden = !de;
-
     try {
-        document.querySelector(".mensaje").textContent = decodificar(datos.get("m"));
+        const mensaje = decodificar(datos.get("m"));
+        const para = datos.get("p") || "";
+        const de = datos.get("d") || "";
+
+        document.body.dataset.modo = "recibir";
+        document.querySelector(".titulo").textContent = "Tienes una bola de nieve";
+        document.querySelector(".subtitulo").textContent = "Alguien ha pensado en ti estas Navidades";
+        document.querySelector(".letrero").textContent = para;
+        document.querySelector(".para").textContent = "Para: " + para;
+        document.querySelector(".de").textContent = "De: " + de;
+        document.querySelector(".para").hidden = !para;
+        document.querySelector(".de").hidden = !de;
+        document.querySelector(".mensaje").textContent = limpiarMensaje(mensaje);
     } catch {
-        document.querySelector(".mensaje").textContent = "Vaya, este enlace parece estar roto.";
+        document.querySelector(".titulo").textContent = "Este enlace no funciona";
+        document.querySelector(".subtitulo").textContent =
+            "Puede que se haya cortado al copiarlo. Pide que te lo reenvíen o crea tu propia bola.";
     }
 }
 window.addEventListener("hashchange", () => location.reload());
@@ -262,7 +271,7 @@ function actualizarVistaPrevia() {
     document.querySelector(".de").textContent = "De: " + de;
     document.querySelector(".para").hidden = !para;
     document.querySelector(".de").hidden = !de;
-    document.querySelector(".mensaje").textContent = mensaje || "Aquí aparecerá tu mensaje";
+    document.querySelector(".mensaje").textContent = limpiarMensaje(mensaje) || "Aquí aparecerá tu mensaje";
 
     formulario.querySelectorAll(".campo").forEach((campo) => {
         const entrada = campo.querySelector("input, textarea");
@@ -428,7 +437,7 @@ function alMoverMovil(evento) {
     }
 
     const ahora = Date.now();
-        if (document.body.classList.contains("envuelta")) {
+    if (document.body.classList.contains("envuelta")) {
         return;
     }
     if (fuerza > SENSIBILIDAD && ahora - ultimaSacudida > 1000) {

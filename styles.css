@@ -685,3 +685,15 @@ body.abriendo .tarjeta {
     .regalo .caja,
     body.abriendo .tarjeta { transition: none; }
 }
+
+/* ---------- TEXTOS LARGOS Y SALTOS DE LÍNEA ---------- */
+.mensaje {
+    white-space: pre-line;
+}
+
+.mensaje,
+.para,
+.de,
+.letrero {
+    overflow-wrap: anywhere;
+}
