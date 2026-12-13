@@ -428,6 +428,9 @@ function alMoverMovil(evento) {
     }
 
     const ahora = Date.now();
+        if (document.body.classList.contains("envuelta")) {
+        return;
+    }
     if (fuerza > SENSIBILIDAD && ahora - ultimaSacudida > 1000) {
         ultimaSacudida = ahora;
         alAgitar();
@@ -536,3 +539,25 @@ botonSonido.addEventListener("click", () => {
 });
 
 actualizarBotonSonido();
+
+// ---------- REGALO ----------
+const botonRegalo = document.querySelector(".regalo");
+
+if (document.body.dataset.modo === "recibir") {
+    document.body.classList.add("envuelta");
+    document.querySelector(".subtitulo").textContent = "Toca el regalo para abrirlo";
+    tarjeta.inert = true;
+}
+
+botonRegalo.addEventListener("click", () => {
+    document.body.classList.add("abriendo");
+    document.querySelector(".subtitulo").textContent = "Alguien ha pensado en ti estas Navidades";
+    tarjeta.inert = false;
+    sonarPapel();
+    activarSensor();
+
+    setTimeout(() => {
+        document.body.classList.remove("envuelta", "abriendo");
+        botonAgitar.focus({ preventScroll: true });
+    }, 1300);
+});

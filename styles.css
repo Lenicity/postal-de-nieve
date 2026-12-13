@@ -16,6 +16,7 @@
     --casa-fachada: #6973AF;
     --casa-madera: #404887;
     --casa-humo: #C0C4DF;
+    --regalo-trazo: #404887;
 }
 
 [data-ambiente="dia"] {
@@ -36,6 +37,7 @@
     --casa-fachada: #7BE0E4;
     --casa-madera: #28A8AD;
     --casa-humo: #FFFFFF;
+    --regalo-trazo: #28A8AD;
 }
 
 body {
@@ -578,4 +580,108 @@ body:not([data-modo]) .crear {
 button,
 a {
     -webkit-tap-highlight-color: transparent;
+}
+
+/* ---------- REGALO (BOLA RECIBIDA) ---------- */
+.regalo {
+    display: none;
+}
+
+body.envuelta .escenario {
+    position: relative;
+}
+
+body.envuelta .regalo {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    z-index: 10;
+    display: block;
+    width: 62%;
+    aspect-ratio: 1;
+    padding: 0;
+    border: 0;
+    background: none;
+    translate: -50% -50%;
+    cursor: pointer;
+}
+
+.regalo .capa svg {
+    overflow: visible;
+}
+
+.regalo .papel { fill: url(#papel-regalo); }
+.regalo .relleno { fill: var(--fondo); }
+.regalo .motivo { fill: var(--linea); }
+.regalo .cinta { fill: var(--acento); }
+
+.regalo .trazo {
+    fill: none;
+    stroke: var(--regalo-trazo);
+    stroke-width: 7;
+    stroke-linejoin: round;
+}
+
+.regalo:focus-visible {
+    outline: 3px solid var(--texto-suave);
+    outline-offset: 8px;
+    border-radius: 8px;
+}
+
+/* Mientras espera, la caja se menea de vez en cuando */
+body.envuelta:not(.abriendo) .regalo .capa {
+    transform-origin: 50% 100%;
+    animation: llamar 2.4s ease-in-out infinite;
+}
+
+@keyframes llamar {
+    0%, 70%, 100% { rotate: 0deg; }
+    76% { rotate: -4deg; }
+    82% { rotate: 4deg; }
+    88% { rotate: -2deg; }
+    94% { rotate: 1deg; }
+}
+
+/* La tarjeta espera dentro de la caja */
+body.envuelta .tarjeta {
+    transform-origin: 50% 62%;
+    scale: 0;
+    opacity: 0;
+}
+
+/* Al abrir: salta la tapa, se desvanece la caja y crece la tarjeta */
+.regalo .tapa {
+    transform-box: fill-box;
+    transform-origin: 0% 100%;
+    transition: transform 0.5s cubic-bezier(0.3, 1.4, 0.5, 1), opacity 0.4s ease 0.35s;
+}
+
+.regalo .caja {
+    transition: opacity 0.4s ease 0.5s;
+}
+
+body.abriendo .regalo {
+    pointer-events: none;
+}
+
+body.abriendo .regalo .tapa {
+    transform: translate(-18px, -70px) rotate(-28deg);
+    opacity: 0;
+}
+
+body.abriendo .regalo .caja {
+    opacity: 0;
+}
+
+body.abriendo .tarjeta {
+    scale: 1;
+    opacity: 1;
+    transition: scale 0.8s cubic-bezier(0.3, 1.3, 0.5, 1) 0.35s, opacity 0.3s ease 0.35s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body.envuelta .regalo .capa { animation: none; }
+    .regalo .tapa,
+    .regalo .caja,
+    body.abriendo .tarjeta { transition: none; }
 }
