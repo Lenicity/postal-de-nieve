@@ -459,14 +459,11 @@ body[data-modo="compartir"] .pie {
         transition: transform 0.35s ease;
     }
 
-    body[data-modo="editor"][data-panel="completo"] .panel {
-        transform: none;
-    }
-
-    body[data-modo="editor"] .panel:has(input:not([type="radio"]):focus, textarea:focus) {
+       body[data-modo="editor"][data-panel="completo"] .panel {
         height: 100vh;
         height: 100dvh;
         border-radius: 0;
+        transform: none;
     }
 
     .asa {

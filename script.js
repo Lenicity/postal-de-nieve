@@ -196,6 +196,9 @@ botonLeer.addEventListener("click", () => {
     sonarPapel();
     tarjeta.classList.add("leida");
     botonVolver.focus();
+    if (document.body.dataset.modo === "recibir") {
+        contar("mensaje-leido");
+    }
 });
 
 botonVolver.addEventListener("click", () => {
@@ -429,6 +432,8 @@ function mostrarAviso(texto) {
 formulario.addEventListener("submit", (evento) => {
     evento.preventDefault();
     enlace = crearEnlace();
+    contar("bola-creada");
+
 
     const para = formulario.para.value.trim();
     document.querySelector(".compartir-titulo").textContent =
@@ -608,6 +613,7 @@ if (document.body.dataset.modo === "recibir") {
 
 botonRegalo.addEventListener("click", () => {
     document.body.classList.add("abriendo");
+    contar("regalo-abierto");
     document.querySelector(".subtitulo").textContent = "Alguien ha pensado en ti estas Navidades";
     tarjeta.inert = false;
     sonarPapel();
@@ -618,3 +624,10 @@ botonRegalo.addEventListener("click", () => {
         botonAgitar.focus({ preventScroll: true });
     }, 1300);
 });
+
+// ---------- CONTADOR ANÓNIMO ----------
+function contar(evento) {
+    if (window.umami) {
+        window.umami.track(evento);
+    }
+}
