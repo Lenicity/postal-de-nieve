@@ -719,3 +719,16 @@ body.abriendo .tarjeta {
 .letrero {
     overflow-wrap: anywhere;
 }
+
+/* ---------- SOL DE DÍA, LUNA DE NOCHE ---------- */
+.sol {
+    display: none;
+}
+
+[data-ambiente="dia"] .sol {
+    display: inline;
+}
+
+[data-ambiente="dia"] .luna {
+    display: none;
+}
