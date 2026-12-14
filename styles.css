@@ -42,24 +42,24 @@
 }
 
 [data-ambiente="dia"] {
-    --fondo: #7BE0E4;
+    --fondo: #CFE0F2;
     --linea: #FFFFFF;
-    --cielo: #4FC9CE;
-    --montanas: rgba(255, 255, 255, 0.65);
-    --arbol: #28A8AD;
-    --acento: #FFB4B4;
-    --texto: #036A6E;
-    --texto-suave: #036A6E;
-    --pagina: #5CCBD0;
-    --boton: #147A7E;
-    --tinta: #036A6E;
-    --figura-oscuro: #28A8AD;
-    --muneco-bufanda: #7BE0E4;
-    --muneco-sombrero: #C2ECEE;
-    --casa-fachada: #7BE0E4;
-    --casa-madera: #28A8AD;
+    --cielo: #7FA3D1;
+    --montanas: rgba(255, 255, 255, 0.6);
+    --arbol: #3F5F95;
+    --acento: #ED7070;
+    --texto: #1F3463;
+    --texto-suave: #3F5F95;
+    --pagina: #A9C4E4;
+    --boton: #3F5F95;
+    --tinta: #1F3463;
+    --figura-oscuro: #3F5F95;
+    --muneco-bufanda: #ED7070;
+    --muneco-sombrero: #1F3463;
+    --casa-fachada: #5F80B6;
+    --casa-madera: #3F5F95;
     --casa-humo: #FFFFFF;
-    --regalo-trazo: #28A8AD;
+    --regalo-trazo: #FFFFFF;
 }
 
 body {
